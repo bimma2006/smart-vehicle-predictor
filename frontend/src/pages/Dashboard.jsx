@@ -1,63 +1,132 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, DollarSign, Fuel, Gauge, TrendingUp } from 'lucide-react';
 import CostChart from '../components/CostChart';
-import { addDoc, collection, getDocs, orderBy, query } from 'firebase/firestore';
-import { db } from '../firebase';
+import AddVehicleModal from '../components/AddVehicleModal';
+import LogEntryModal from '../components/LogEntryModal';
+import {
+  getUserVehicles,
+  getVehicleFuelLogs,
+  getVehicleMaintenanceLogs,
+} from '../services/vehicleService';
+import { predictNextService } from '../utils/predictor';
 
 const Dashboard = ({ user }) => {
-  const [showQuickLog, setShowQuickLog] = useState(false);
-  const [entryType, setEntryType] = useState('Fuel purchase');
-  const [amount, setAmount] = useState('');
-  const [odometer, setOdometer] = useState('');
+  const [showAddVehicle, setShowAddVehicle] = useState(false);
+  const [showLogEntry, setShowLogEntry] = useState(false);
+  const [logType, setLogType] = useState('fuel');
   const [fuelLogs, setFuelLogs] = useState([]);
   const [maintenanceLogs, setMaintenanceLogs] = useState([]);
   const [vehicles, setVehicles] = useState([]);
+  const [selectedVehicleId, setSelectedVehicleId] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    if (!user) return;
-    const load = async () => {
-      const [fuel, maintenance, vehicle] = await Promise.all([
-        getDocs(query(collection(db, 'users', user.uid, 'fuelLogs'), orderBy('date', 'desc'))),
-        getDocs(query(collection(db, 'users', user.uid, 'maintenanceLogs'), orderBy('date', 'desc'))),
-        getDocs(collection(db, 'users', user.uid, 'vehicles')),
-      ]);
-      setFuelLogs(fuel.docs.map((item) => item.data()));
-      setMaintenanceLogs(maintenance.docs.map((item) => item.data()));
-      setVehicles(vehicle.docs.map((item) => item.data()));
+    let active = true;
+    setLoadError('');
+    getUserVehicles(user.uid)
+      .then((loadedVehicles) => {
+        if (!active) return;
+        setVehicles(loadedVehicles);
+        setSelectedVehicleId((currentId) => currentId || loadedVehicles[0]?.id || '');
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message || 'Could not load vehicles.');
+      });
+
+    return () => {
+      active = false;
     };
-    load();
-  }, [user]);
+  }, [user.uid, refreshKey]);
 
-  const saveQuickLog = async (event) => {
-    event.preventDefault();
-    const name = entryType === 'Fuel purchase' ? 'fuelLogs' : 'maintenanceLogs';
-    await addDoc(collection(db, 'users', user.uid, name), {
-      date: new Date().toISOString().slice(0, 10),
-      cost: Number(amount),
-      odometer: Number(odometer),
-      ...(entryType === 'Fuel purchase' ? { liters: 0 } : { service: 'Quick maintenance entry', provider: '', status: 'Completed' }),
-      createdAt: new Date(),
-    });
-    setShowQuickLog(false);
-    setAmount('');
-    setOdometer('');
+  const selectedVehicle = vehicles.find((vehicle) => vehicle.id === selectedVehicleId);
+
+  useEffect(() => {
+    let active = true;
+    if (!selectedVehicleId) {
+      setFuelLogs([]);
+      setMaintenanceLogs([]);
+      return () => {
+        active = false;
+      };
+    }
+
+    setFuelLogs([]);
+    setMaintenanceLogs([]);
+    setLoadError('');
+    Promise.all([
+      getVehicleFuelLogs(selectedVehicleId),
+      getVehicleMaintenanceLogs(selectedVehicleId),
+    ])
+      .then(([fuel, maintenance]) => {
+        if (!active) return;
+        setFuelLogs(fuel);
+        setMaintenanceLogs(maintenance);
+        setLoadError('');
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message || 'Could not load vehicle logs.');
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedVehicleId, refreshKey]);
+
+  const handleVehicleAdded = (vehicle) => {
+    setVehicles((current) => [vehicle, ...current]);
+    setSelectedVehicleId(vehicle.id);
+    setLoadError('');
+    setRefreshKey((current) => current + 1);
   };
-  const chartData = [
-    { month: 'Jun', fuel: 48, maintenance: 18 },
-    { month: 'Jul', fuel: 55, maintenance: 32 },
-    { month: 'Aug', fuel: 52, maintenance: 22 },
-    { month: 'Sep', fuel: 62, maintenance: 45 },
-    { month: 'Oct', fuel: 58, maintenance: 28 },
-    { month: 'Nov', fuel: 68, maintenance: 34 },
-  ];
 
-  const monthlyFuel = fuelLogs.reduce((sum, item) => sum + Number(item.cost || 0), 0);
-  const maintenanceCost = maintenanceLogs.reduce((sum, item) => sum + Number(item.cost || 0), 0);
-  const currentOdometer = vehicles.length ? Math.max(...vehicles.map((item) => Number(item.currentMileage || 0))) : 0;
+  const handleLogAdded = (type, log) => {
+    if (type === 'fuel') {
+      setFuelLogs((current) => [log, ...current]);
+    } else {
+      setMaintenanceLogs((current) => [log, ...current]);
+    }
+    setVehicles((current) => current.map((vehicle) => (
+      vehicle.id === log.vehicleId
+        ? { ...vehicle, currentMileage: Math.max(Number(vehicle.currentMileage || 0), Number(log.odometerReading)) }
+        : vehicle
+    )));
+    setRefreshKey((current) => current + 1);
+  };
+
+  const toMonthKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  const currentMonth = toMonthKey(new Date());
+  const currentYear = String(new Date().getFullYear());
+  const monthlyFuel = fuelLogs
+    .filter((item) => String(item.date || '').startsWith(currentMonth))
+    .reduce((sum, item) => sum + Number(item.cost || 0), 0);
+  const maintenanceCost = maintenanceLogs
+    .filter((item) => String(item.date || '').startsWith(currentYear))
+    .reduce((sum, item) => sum + Number(item.cost || 0), 0);
+  const currentOdometer = Number(selectedVehicle?.currentMileage || 0);
+  const upcomingServices = predictNextService(selectedVehicle, fuelLogs, maintenanceLogs);
+  const nextService = upcomingServices[0];
+  const chartMonths = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date();
+    date.setDate(1);
+    date.setMonth(date.getMonth() - 5 + index);
+    return date;
+  });
+  const chartData = chartMonths.map((month) => {
+    const key = toMonthKey(month);
+    const totalForMonth = (logs) => logs
+      .filter((item) => String(item.date || '').startsWith(key))
+      .reduce((sum, item) => sum + Number(item.cost || 0), 0) / 500;
+    return {
+      month: month.toLocaleString('en', { month: 'short' }),
+      fuel: totalForMonth(fuelLogs),
+      maintenance: totalForMonth(maintenanceLogs),
+    };
+  });
   const stats = [
     { title: 'Monthly Fuel Cost', value: `Rs. ${monthlyFuel.toLocaleString()}`, change: `${fuelLogs.length} entries logged`, icon: Fuel, color: 'text-blue-600 bg-blue-100' },
     { title: 'Maintenance Cost (YTD)', value: `Rs. ${maintenanceCost.toLocaleString()}`, change: `${maintenanceLogs.length} services logged`, icon: DollarSign, color: 'text-emerald-600 bg-emerald-100' },
-    { title: 'Current Odometer', value: `${currentOdometer.toLocaleString()} km`, change: 'Latest vehicle mileage', icon: Gauge, color: 'text-purple-600 bg-purple-100' },
+    { title: 'Current Odometer', value: `${currentOdometer.toLocaleString()} km`, change: selectedVehicle ? `${selectedVehicle.make} ${selectedVehicle.model}` : 'Add a vehicle to begin', icon: Gauge, color: 'text-purple-600 bg-purple-100' },
     { title: 'Cost per Kilometer', value: 'Rs. 28.50', change: 'Optimal efficiency', icon: TrendingUp, color: 'text-amber-600 bg-amber-100' },
   ];
 
@@ -68,23 +137,71 @@ const Dashboard = ({ user }) => {
           <h1 className="text-2xl font-bold text-slate-900">Vehicle Overview</h1>
           <p className="text-sm text-slate-500">Track expenses, mileage, and upcoming AI-predicted services.</p>
         </div>
-        <button
-          onClick={() => setShowQuickLog(true)}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg shadow-sm transition-colors"
-        >
-          + Quick Log Entry
-        </button>
-      </div>
-
-      <div className="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg flex items-start gap-4 shadow-sm">
-        <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
-        <div className="flex-1">
-          <h3 className="text-sm font-bold text-amber-900">Predictive Maintenance Alert: Oil Change Due Soon</h3>
-          <p className="text-sm text-amber-800 mt-1">
-            Based on your average driving pattern (42 km/day), your next oil change at <strong>55,000 km</strong> is predicted in approximately <strong>19 days</strong>. Estimated Cost: <strong>Rs. 14,500</strong>.
-          </p>
+        <div className="flex flex-wrap gap-2">
+          {vehicles.length > 0 && (
+            <select
+              aria-label="Select vehicle"
+              value={selectedVehicleId}
+              onChange={(event) => setSelectedVehicleId(event.target.value)}
+              className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+            >
+              {vehicles.map((vehicle) => (
+                <option key={vehicle.id} value={vehicle.id}>{vehicle.make} {vehicle.model}</option>
+              ))}
+            </select>
+          )}
+          <button
+            onClick={() => setShowAddVehicle(true)}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg shadow-sm transition-colors"
+          >
+            + Add Vehicle
+          </button>
+          <button
+            disabled={!selectedVehicle}
+            onClick={() => { setLogType('fuel'); setShowLogEntry(true); }}
+            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg shadow-sm transition-colors"
+          >
+            + Add Fuel Log
+          </button>
+          <button
+            disabled={!selectedVehicle}
+            onClick={() => { setLogType('maintenance'); setShowLogEntry(true); }}
+            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg shadow-sm transition-colors"
+          >
+            + Add Maintenance
+          </button>
         </div>
       </div>
+
+      {loadError && (
+        <p role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+          {loadError}
+        </p>
+      )}
+
+      {!selectedVehicle && (
+        <div className="bg-white border border-slate-200 rounded-xl p-6 text-sm text-slate-600">
+          Add a vehicle to start recording fuel and maintenance logs.
+        </div>
+      )}
+
+      {nextService && (
+        <div className={`border-l-4 p-4 rounded-r-lg flex items-start gap-4 shadow-sm ${nextService.isDue ? 'bg-amber-50 border-amber-500' : 'bg-blue-50 border-blue-500'}`}>
+          <AlertTriangle className={`w-6 h-6 flex-shrink-0 mt-0.5 ${nextService.isDue ? 'text-amber-600' : 'text-blue-600'}`} />
+          <div className="flex-1">
+            <h3 className={`text-sm font-bold ${nextService.isDue ? 'text-amber-900' : 'text-blue-900'}`}>
+              {nextService.isDue ? `${nextService.name} is due` : `Upcoming service: ${nextService.name}`}
+            </h3>
+            <p className={`text-sm mt-1 ${nextService.isDue ? 'text-amber-800' : 'text-blue-800'}`}>
+              Target mileage: <strong>{nextService.targetMileage.toLocaleString()} km</strong>
+              {!nextService.isDue && <> · {nextService.remainingKm.toLocaleString()} km remaining</>}
+              {nextService.daysRemaining !== null && <> · {nextService.daysRemaining} days</>}
+              {nextService.predictedDate && <> · {nextService.predictedDate}</>}
+              {nextService.estimatedCost !== null && <> · Est. Rs. {nextService.estimatedCost.toLocaleString()}</>}
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {stats.map((stat, index) => {
@@ -118,65 +235,48 @@ const Dashboard = ({ user }) => {
           </div>
         </div>
 
-        {showQuickLog && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" onClick={() => setShowQuickLog(false)}>
-            <div className="w-full max-w-md bg-white rounded-xl shadow-xl p-6" onClick={(event) => event.stopPropagation()}>
-              <h2 className="text-lg font-bold text-slate-900">Quick Log Entry</h2>
-              <p className="text-sm text-slate-500 mt-1">Record a new fuel or maintenance expense.</p>
-              <form className="mt-5 space-y-4" onSubmit={saveQuickLog}>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Entry type</label>
-                  <select value={entryType} onChange={(event) => setEntryType(event.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                    <option>Fuel purchase</option>
-                    <option>Maintenance service</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Amount (Rs.)</label>
-                  <input type="number" required value={amount} onChange={(event) => setAmount(event.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="0.00" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Odometer (km)</label>
-                  <input type="number" required value={odometer} onChange={(event) => setOdometer(event.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="54200" />
-                </div>
-                <div className="flex justify-end gap-3 pt-2">
-                  <button type="button" onClick={() => setShowQuickLog(false)} className="px-4 py-2 text-sm font-medium text-slate-600 border border-slate-300 rounded-lg">Cancel</button>
-                  <button type="submit" className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg">Save Entry</button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
-
         <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
           <h3 className="text-base font-bold text-slate-900 mb-4">Upcoming Services</h3>
           <div className="space-y-4">
-            <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-              <div className="flex justify-between items-center">
-                <span className="font-semibold text-sm text-slate-800">Engine Oil &amp; Filter</span>
-                <span className="text-xs font-semibold px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full">In 19 days</span>
+            {upcomingServices.length ? upcomingServices.map((service) => (
+              <div key={service.name} className="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                <div className="flex justify-between items-center">
+                  <span className="font-semibold text-sm text-slate-800">{service.name}</span>
+                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${service.isDue ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}`}>
+                    {service.isDue ? 'Due now' : `${service.remainingKm.toLocaleString()} km left`}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Target: {service.targetMileage.toLocaleString()} km
+                  {service.daysRemaining !== null && ` · ${service.daysRemaining} days`}
+                  {service.predictedDate && ` · ${service.predictedDate}`}
+                </p>
+                <p className="text-xs text-slate-500 mt-1">
+                  Estimated cost: {service.estimatedCost === null ? 'Not enough service history' : `Rs. ${service.estimatedCost.toLocaleString()}`}
+                </p>
               </div>
-              <p className="text-xs text-slate-500 mt-1">Target: 55,000 km • Est. Rs. 14,500</p>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-              <div className="flex justify-between items-center">
-                <span className="font-semibold text-sm text-slate-800">Tire Rotation</span>
-                <span className="text-xs font-semibold px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full">In 65 days</span>
-              </div>
-              <p className="text-xs text-slate-500 mt-1">Target: 57,000 km • Est. Rs. 3,500</p>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-              <div className="flex justify-between items-center">
-                <span className="font-semibold text-sm text-slate-800">Brake Pad Inspection</span>
-                <span className="text-xs font-semibold px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full">In 4 months</span>
-              </div>
-              <p className="text-xs text-slate-500 mt-1">Target: 60,000 km • Est. Rs. 18,000</p>
-            </div>
+            )) : (
+              <p className="text-sm text-slate-500">Add a vehicle to see predicted services.</p>
+            )}
           </div>
         </div>
       </div>
+      <AddVehicleModal
+        isOpen={showAddVehicle}
+        onClose={() => setShowAddVehicle(false)}
+        userId={user.uid}
+        onVehicleAdded={handleVehicleAdded}
+      />
+      {showLogEntry && selectedVehicle && (
+        <LogEntryModal
+          isOpen={showLogEntry}
+          onClose={() => setShowLogEntry(false)}
+          type={logType}
+          vehicle={selectedVehicle}
+          userId={user.uid}
+          onLogAdded={handleLogAdded}
+        />
+      )}
     </div>
   );
 };
