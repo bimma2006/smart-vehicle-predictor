@@ -3,6 +3,9 @@
     "rules": "firestore.rules"
   },
   "hosting": {
+    "predeploy": [
+      "npm --prefix frontend run build"
+    ],
     "public": "frontend/dist",
     "ignore": [
       "firebase.json",
