@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../AuthContext';
 import {
   LayoutDashboard,
   Car,
@@ -15,6 +16,7 @@ import {
 const Layout = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+  const { user, logout } = useAuth();
 
   const navItems = [
     { name: 'Dashboard', path: '/', icon: LayoutDashboard },
@@ -67,7 +69,7 @@ const Layout = ({ children }) => {
         </nav>
 
         <div className="absolute bottom-0 w-full p-4 border-t border-slate-800">
-          <button className="flex items-center gap-3 w-full px-4 py-2 text-sm font-medium text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-lg transition-colors">
+          <button onClick={logout} className="flex items-center gap-3 w-full px-4 py-2 text-sm font-medium text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-lg transition-colors">
             <LogOut className="w-5 h-5" />
             Logout
           </button>
@@ -94,8 +96,8 @@ const Layout = ({ children }) => {
               <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
             </button>
 
-            <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold text-sm">
-              KM
+            <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold text-sm" title={user?.email}>
+              {(user?.email?.[0] || 'U').toUpperCase()}
             </div>
           </div>
         </header>

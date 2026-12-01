@@ -1,8 +1,47 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AlertTriangle, DollarSign, Fuel, Gauge, TrendingUp } from 'lucide-react';
+import CostChart from '../components/CostChart';
+import { addDoc, collection, getDocs, orderBy, query } from 'firebase/firestore';
+import { db } from '../firebase';
 
-const Dashboard = () => {
+const Dashboard = ({ user }) => {
   const [showQuickLog, setShowQuickLog] = useState(false);
+  const [entryType, setEntryType] = useState('Fuel purchase');
+  const [amount, setAmount] = useState('');
+  const [odometer, setOdometer] = useState('');
+  const [fuelLogs, setFuelLogs] = useState([]);
+  const [maintenanceLogs, setMaintenanceLogs] = useState([]);
+  const [vehicles, setVehicles] = useState([]);
+
+  useEffect(() => {
+    if (!user) return;
+    const load = async () => {
+      const [fuel, maintenance, vehicle] = await Promise.all([
+        getDocs(query(collection(db, 'users', user.uid, 'fuelLogs'), orderBy('date', 'desc'))),
+        getDocs(query(collection(db, 'users', user.uid, 'maintenanceLogs'), orderBy('date', 'desc'))),
+        getDocs(collection(db, 'users', user.uid, 'vehicles')),
+      ]);
+      setFuelLogs(fuel.docs.map((item) => item.data()));
+      setMaintenanceLogs(maintenance.docs.map((item) => item.data()));
+      setVehicles(vehicle.docs.map((item) => item.data()));
+    };
+    load();
+  }, [user]);
+
+  const saveQuickLog = async (event) => {
+    event.preventDefault();
+    const name = entryType === 'Fuel purchase' ? 'fuelLogs' : 'maintenanceLogs';
+    await addDoc(collection(db, 'users', user.uid, name), {
+      date: new Date().toISOString().slice(0, 10),
+      cost: Number(amount),
+      odometer: Number(odometer),
+      ...(entryType === 'Fuel purchase' ? { liters: 0 } : { service: 'Quick maintenance entry', provider: '', status: 'Completed' }),
+      createdAt: new Date(),
+    });
+    setShowQuickLog(false);
+    setAmount('');
+    setOdometer('');
+  };
   const chartData = [
     { month: 'Jun', fuel: 48, maintenance: 18 },
     { month: 'Jul', fuel: 55, maintenance: 32 },
@@ -12,10 +51,13 @@ const Dashboard = () => {
     { month: 'Nov', fuel: 68, maintenance: 34 },
   ];
 
+  const monthlyFuel = fuelLogs.reduce((sum, item) => sum + Number(item.cost || 0), 0);
+  const maintenanceCost = maintenanceLogs.reduce((sum, item) => sum + Number(item.cost || 0), 0);
+  const currentOdometer = vehicles.length ? Math.max(...vehicles.map((item) => Number(item.currentMileage || 0))) : 0;
   const stats = [
-    { title: 'Monthly Fuel Cost', value: 'Rs. 34,500', change: '+4.2% vs last month', icon: Fuel, color: 'text-blue-600 bg-blue-100' },
-    { title: 'Maintenance Cost (YTD)', value: 'Rs. 68,000', change: '2 services logged', icon: DollarSign, color: 'text-emerald-600 bg-emerald-100' },
-    { title: 'Current Odometer', value: '54,200 km', change: 'Avg. 42 km/day', icon: Gauge, color: 'text-purple-600 bg-purple-100' },
+    { title: 'Monthly Fuel Cost', value: `Rs. ${monthlyFuel.toLocaleString()}`, change: `${fuelLogs.length} entries logged`, icon: Fuel, color: 'text-blue-600 bg-blue-100' },
+    { title: 'Maintenance Cost (YTD)', value: `Rs. ${maintenanceCost.toLocaleString()}`, change: `${maintenanceLogs.length} services logged`, icon: DollarSign, color: 'text-emerald-600 bg-emerald-100' },
+    { title: 'Current Odometer', value: `${currentOdometer.toLocaleString()} km`, change: 'Latest vehicle mileage', icon: Gauge, color: 'text-purple-600 bg-purple-100' },
     { title: 'Cost per Kilometer', value: 'Rs. 28.50', change: 'Optimal efficiency', icon: TrendingUp, color: 'text-amber-600 bg-amber-100' },
   ];
 
@@ -67,24 +109,8 @@ const Dashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
           <h3 className="text-base font-bold text-slate-900 mb-4">Monthly Fuel vs. Maintenance Cost</h3>
-          <div className="h-64 flex items-end gap-3 sm:gap-5 px-2 pt-5 border-b border-slate-200">
-            {chartData.map((item) => (
-              <div key={item.month} className="flex-1 h-full flex flex-col justify-end items-center">
-                <div className="w-full max-w-10 flex items-end justify-center gap-1 h-[190px]">
-                  <div
-                    className="w-3 sm:w-5 rounded-t bg-blue-500"
-                    style={{ height: `${item.fuel}%` }}
-                    title={`Fuel: Rs. ${item.fuel * 500}`}
-                  />
-                  <div
-                    className="w-3 sm:w-5 rounded-t bg-emerald-500"
-                    style={{ height: `${item.maintenance}%` }}
-                    title={`Maintenance: Rs. ${item.maintenance * 500}`}
-                  />
-                </div>
-                <span className="mt-2 text-xs text-slate-500">{item.month}</span>
-              </div>
-            ))}
+          <div className="h-64">
+            <CostChart chartData={chartData} />
           </div>
           <div className="flex justify-end gap-4 mt-3 text-xs text-slate-500">
             <span className="flex items-center gap-1"><i className="w-2.5 h-2.5 rounded-sm bg-blue-500" />Fuel</span>
@@ -97,21 +123,21 @@ const Dashboard = () => {
             <div className="w-full max-w-md bg-white rounded-xl shadow-xl p-6" onClick={(event) => event.stopPropagation()}>
               <h2 className="text-lg font-bold text-slate-900">Quick Log Entry</h2>
               <p className="text-sm text-slate-500 mt-1">Record a new fuel or maintenance expense.</p>
-              <form className="mt-5 space-y-4" onSubmit={(event) => { event.preventDefault(); setShowQuickLog(false); }}>
+              <form className="mt-5 space-y-4" onSubmit={saveQuickLog}>
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">Entry type</label>
-                  <select className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                  <select value={entryType} onChange={(event) => setEntryType(event.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
                     <option>Fuel purchase</option>
                     <option>Maintenance service</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">Amount (Rs.)</label>
-                  <input type="number" required className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="0.00" />
+                  <input type="number" required value={amount} onChange={(event) => setAmount(event.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="0.00" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">Odometer (km)</label>
-                  <input type="number" required className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="54200" />
+                  <input type="number" required value={odometer} onChange={(event) => setOdometer(event.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="54200" />
                 </div>
                 <div className="flex justify-end gap-3 pt-2">
                   <button type="button" onClick={() => setShowQuickLog(false)} className="px-4 py-2 text-sm font-medium text-slate-600 border border-slate-300 rounded-lg">Cancel</button>

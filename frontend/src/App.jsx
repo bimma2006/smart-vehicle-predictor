@@ -1,26 +1,35 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Layout from './components/Layout';
+import React, { useEffect, useState } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from './firebase/config';
 import Dashboard from './pages/Dashboard';
-import Vehicles from './pages/Vehicles';
-import FuelLogs from './pages/FuelLogs';
-import Maintenance from './pages/Maintenance';
-import History from './pages/History';
+import AuthPage from './pages/AuthPage';
 
 function App() {
-  return (
-    <Router>
-      <Layout>
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/vehicles" element={<Vehicles />} />
-          <Route path="/fuel-logs" element={<FuelLogs />} />
-          <Route path="/maintenance" element={<Maintenance />} />
-          <Route path="/history" element={<History />} />
-        </Routes>
-      </Layout>
-    </Router>
-  );
+  const [user, setUser] = useState(null);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setCheckingAuth(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-100 text-slate-600 text-sm">
+        Loading...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthPage onAuthSuccess={(loggedInUser) => setUser(loggedInUser)} />;
+  }
+
+  return <Dashboard user={user} />;
 }
 
 export default App;
