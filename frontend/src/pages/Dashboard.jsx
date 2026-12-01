@@ -95,22 +95,16 @@ const Dashboard = ({ user }) => {
     setRefreshKey((current) => current + 1);
   };
 
-  const toMonthKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-  const currentMonth = toMonthKey(new Date());
-  const currentYear = String(new Date().getFullYear());
-  const monthlyFuel = fuelLogs
-    .filter((item) => String(item.date || '').startsWith(currentMonth))
-    .reduce((sum, item) => sum + Number(item.cost || 0), 0);
-  const maintenanceCost = maintenanceLogs
-    .filter((item) => String(item.date || '').startsWith(currentYear))
-    .reduce((sum, item) => sum + Number(item.cost || 0), 0);
+  const chartData = buildMonthlyCostChartData(fuelLogs, maintenanceLogs, 6);
+  const totalFuelCost = fuelLogs.reduce((sum, item) => sum + Number(item.cost || 0), 0);
+  const totalMaintenanceCost = maintenanceLogs.reduce((sum, item) => sum + Number(item.cost || 0), 0);
   const currentOdometer = Number(selectedVehicle?.currentMileage || 0);
-  const upcomingServices = predictNextService(selectedVehicle, fuelLogs, maintenanceLogs);
-  const nextService = upcomingServices[0];
-  const chartData = buildMonthlyCostChartData(fuelLogs, maintenanceLogs);
+  const prediction = selectedVehicle ? predictNextService(selectedVehicle, fuelLogs, maintenanceLogs) : null;
+  const upcomingServices = prediction || [];
+  const nextService = prediction?.[0];
   const stats = [
-    { title: 'Monthly Fuel Cost', value: `Rs. ${monthlyFuel.toLocaleString()}`, change: `${fuelLogs.length} entries logged`, icon: Fuel, color: 'text-blue-600 bg-blue-100' },
-    { title: 'Maintenance Cost (YTD)', value: `Rs. ${maintenanceCost.toLocaleString()}`, change: `${maintenanceLogs.length} services logged`, icon: DollarSign, color: 'text-emerald-600 bg-emerald-100' },
+    { title: 'Fuel Cost (Total)', value: `Rs. ${totalFuelCost.toLocaleString()}`, change: `${fuelLogs.length} entries logged`, icon: Fuel, color: 'text-blue-600 bg-blue-100' },
+    { title: 'Maintenance Cost (Total)', value: `Rs. ${totalMaintenanceCost.toLocaleString()}`, change: `${maintenanceLogs.length} services logged`, icon: DollarSign, color: 'text-emerald-600 bg-emerald-100' },
     { title: 'Current Odometer', value: `${currentOdometer.toLocaleString()} km`, change: selectedVehicle ? `${selectedVehicle.make} ${selectedVehicle.model}` : 'Add a vehicle to begin', icon: Gauge, color: 'text-purple-600 bg-purple-100' },
     { title: 'Cost per Kilometer', value: 'Rs. 28.50', change: 'Optimal efficiency', icon: TrendingUp, color: 'text-amber-600 bg-amber-100' },
   ];
