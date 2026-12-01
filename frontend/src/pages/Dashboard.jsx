@@ -9,6 +9,7 @@ import {
   getVehicleMaintenanceLogs,
 } from '../services/vehicleService';
 import { predictNextService } from '../utils/predictor';
+import { buildMonthlyCostChartData } from '../utils/chartHelper';
 
 const Dashboard = ({ user }) => {
   const [showAddVehicle, setShowAddVehicle] = useState(false);
@@ -106,23 +107,7 @@ const Dashboard = ({ user }) => {
   const currentOdometer = Number(selectedVehicle?.currentMileage || 0);
   const upcomingServices = predictNextService(selectedVehicle, fuelLogs, maintenanceLogs);
   const nextService = upcomingServices[0];
-  const chartMonths = Array.from({ length: 6 }, (_, index) => {
-    const date = new Date();
-    date.setDate(1);
-    date.setMonth(date.getMonth() - 5 + index);
-    return date;
-  });
-  const chartData = chartMonths.map((month) => {
-    const key = toMonthKey(month);
-    const totalForMonth = (logs) => logs
-      .filter((item) => String(item.date || '').startsWith(key))
-      .reduce((sum, item) => sum + Number(item.cost || 0), 0) / 500;
-    return {
-      month: month.toLocaleString('en', { month: 'short' }),
-      fuel: totalForMonth(fuelLogs),
-      maintenance: totalForMonth(maintenanceLogs),
-    };
-  });
+  const chartData = buildMonthlyCostChartData(fuelLogs, maintenanceLogs);
   const stats = [
     { title: 'Monthly Fuel Cost', value: `Rs. ${monthlyFuel.toLocaleString()}`, change: `${fuelLogs.length} entries logged`, icon: Fuel, color: 'text-blue-600 bg-blue-100' },
     { title: 'Maintenance Cost (YTD)', value: `Rs. ${maintenanceCost.toLocaleString()}`, change: `${maintenanceLogs.length} services logged`, icon: DollarSign, color: 'text-emerald-600 bg-emerald-100' },

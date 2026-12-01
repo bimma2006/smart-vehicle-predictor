@@ -38,7 +38,7 @@ const CostChart = ({ chartData }) => {
       legend: { display: false },
       tooltip: {
         callbacks: {
-          label: (context) => `${context.dataset.label}: Rs. ${(context.parsed.y * 500).toLocaleString()}`,
+          label: (context) => `${context.dataset.label}: Rs. ${context.parsed.y.toLocaleString()}`,
         },
       },
     },
