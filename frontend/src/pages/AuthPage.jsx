@@ -51,62 +51,62 @@ const AuthPage = ({ onAuthSuccess }) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Animated Ambient Blobs */}
+    <div className="min-h-screen bg-black text-white flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Subtle Gold & White Ambient Glow */}
       <motion.div
-        animate={{ scale: [1, 1.15, 1], opacity: [0.22, 0.35, 0.22] }}
+        animate={{ scale: [1, 1.15, 1], opacity: [0.14, 0.25, 0.14] }}
         transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute -top-32 -left-32 w-[450px] h-[450px] rounded-full bg-indigo-600 blur-3xl"
+        className="pointer-events-none absolute -top-32 -left-32 w-[440px] h-[440px] rounded-full bg-amber-400 blur-3xl"
       />
       <motion.div
-        animate={{ scale: [1.1, 1, 1.1], opacity: [0.15, 0.28, 0.15] }}
+        animate={{ scale: [1.1, 1, 1.1], opacity: [0.08, 0.16, 0.08] }}
         transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute -bottom-32 -right-32 w-[450px] h-[450px] rounded-full bg-cyan-500 blur-3xl"
+        className="pointer-events-none absolute -bottom-32 -right-32 w-[440px] h-[440px] rounded-full bg-white blur-3xl"
       />
 
       <motion.div
         initial={{ opacity: 0, y: 24, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 rounded-3xl overflow-hidden border border-slate-800/90 bg-slate-900/90 backdrop-blur-xl shadow-2xl relative z-10"
+        className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 rounded-3xl overflow-hidden border border-amber-500/30 bg-zinc-950 shadow-2xl relative z-10"
       >
-        {/* Left Automotive Showcase */}
-        <div className="relative hidden lg:flex flex-col justify-between p-9 min-h-[580px] overflow-hidden">
+        {/* Left Showcase */}
+        <div className="relative hidden lg:flex flex-col justify-between p-9 min-h-[580px] overflow-hidden border-r border-zinc-800">
           <motion.img
             initial={{ scale: 1.08 }}
             animate={{ scale: 1 }}
             transition={{ duration: 1.4, ease: 'easeOut' }}
             src={AUTH_HERO_PHOTO}
-            alt="Luxury vehicle cockpit"
+            alt="Luxury vehicle interior"
             onError={(e) => handleImageFallback(e)}
             className="absolute inset-0 w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-indigo-950/35" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/35" />
 
-          <div className="relative z-10 inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-medium text-cyan-200">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            AI-Powered Vehicle Telemetry &amp; Forecasting
+          <div className="relative z-10 inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-amber-400/40 text-xs font-semibold text-amber-300">
+            <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+            AI Vehicle Maintenance &amp; Cost Suite
           </div>
 
           <div className="relative z-10 space-y-4">
-            <h2 className="text-3xl font-bold tracking-tight text-white leading-snug">
-              Drive Smarter With Predictive Maintenance Intelligence.
+            <h2 className="text-3xl font-bold tracking-tight gold-gradient-text leading-snug">
+              Precision Care &amp; Cost Forecasting for Every Drive.
             </h2>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Monitor fuel efficiency, log service records, visualize monthly expenses, and consult an AI automotive advisor in real time.
+            <p className="text-sm text-zinc-300 leading-relaxed">
+              Track fuel expenses, log maintenance history, monitor odometer milestones, and ask the AI assistant for instant guidance.
             </p>
             <div className="grid grid-cols-3 gap-3 pt-2">
               {[
-                { label: 'AI Forecast', value: 'Real-Time' },
-                { label: 'Cost Tracking', value: 'Automated' },
-                { label: 'Cloud Sync', value: 'Instant' },
-              ].map((stat) => (
+                { label: 'AI Insights', value: 'Gemini 2.5' },
+                { label: 'Expense Logs', value: 'Cloud Sync' },
+                { label: 'Service Alerts', value: 'Predictive' },
+              ].map((item) => (
                 <div
-                  key={stat.label}
-                  className="rounded-xl bg-white/5 backdrop-blur-md border border-white/10 p-3"
+                  key={item.label}
+                  className="rounded-xl bg-black/75 backdrop-blur-md border border-amber-500/20 p-3"
                 >
-                  <p className="text-xs font-bold text-white">{stat.value}</p>
-                  <p className="text-[11px] text-slate-400">{stat.label}</p>
+                  <p className="text-xs font-bold text-amber-300">{item.value}</p>
+                  <p className="text-[11px] text-zinc-400">{item.label}</p>
                 </div>
               ))}
             </div>
@@ -114,32 +114,32 @@ const AuthPage = ({ onAuthSuccess }) => {
         </div>
 
         {/* Right Form Panel */}
-        <div className="p-8 sm:p-10 flex flex-col justify-center">
+        <div className="p-8 sm:p-10 flex flex-col justify-center bg-zinc-950">
           <div className="mb-7">
-            <span className="text-xs font-semibold uppercase tracking-widest text-cyan-400">
+            <span className="text-xs font-semibold uppercase tracking-widest text-amber-400">
               Smart Vehicle Predictor
             </span>
             <h1 className="text-2xl sm:text-3xl font-bold text-white mt-1">
-              {isLogin ? 'Welcome Back' : 'Create Your Account'}
+              {isLogin ? 'Welcome Back' : 'Create Account'}
             </h1>
-            <p className="text-sm text-slate-400 mt-1">
+            <p className="text-sm text-zinc-400 mt-1">
               {isLogin
-                ? 'Sign in to access your garage and AI cost predictions'
-                : 'Register to track your vehicles, fuel logs, and service intervals'}
+                ? 'Sign in to view your vehicles and AI predictions'
+                : 'Create an account to start tracking expenses and maintenance'}
             </p>
           </div>
 
-          <div className="grid grid-cols-2 bg-slate-950/90 p-1 rounded-xl border border-slate-800 mb-6">
+          <div className="grid grid-cols-2 bg-black p-1 rounded-xl border border-zinc-800 mb-6">
             <button
               type="button"
               onClick={() => {
                 setIsLogin(true);
                 setError('');
               }}
-              className={`py-2.5 text-sm font-semibold rounded-lg transition-all duration-200 cursor-pointer ${
+              className={`py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
                 isLogin
-                  ? 'bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-lg'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'gold-btn shadow-md'
+                  : 'text-zinc-400 hover:text-white'
               }`}
             >
               Login
@@ -150,10 +150,10 @@ const AuthPage = ({ onAuthSuccess }) => {
                 setIsLogin(false);
                 setError('');
               }}
-              className={`py-2.5 text-sm font-semibold rounded-lg transition-all duration-200 cursor-pointer ${
+              className={`py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
                 !isLogin
-                  ? 'bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-lg'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'gold-btn shadow-md'
+                  : 'text-zinc-400 hover:text-white'
               }`}
             >
               Register
@@ -166,7 +166,7 @@ const AuthPage = ({ onAuthSuccess }) => {
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                className="mb-5 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-sm text-rose-300"
+                className="mb-5 p-3.5 rounded-xl bg-red-950/60 border border-red-500/40 text-sm text-red-200"
               >
                 {error}
               </motion.div>
@@ -182,7 +182,7 @@ const AuthPage = ({ onAuthSuccess }) => {
                   exit={{ opacity: 0, height: 0 }}
                   className="overflow-hidden"
                 >
-                  <label className="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+                  <label className="block text-xs font-medium uppercase tracking-wider text-zinc-300 mb-1.5">
                     Full Name
                   </label>
                   <input
@@ -191,15 +191,15 @@ const AuthPage = ({ onAuthSuccess }) => {
                     required={!isLogin}
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="John Doe"
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition"
+                    placeholder="Alex Morgan"
+                    className="w-full px-4 py-2.5 rounded-xl bg-black border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
                   />
                 </motion.div>
               )}
             </AnimatePresence>
 
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+              <label className="block text-xs font-medium uppercase tracking-wider text-zinc-300 mb-1.5">
                 Email Address
               </label>
               <input
@@ -209,12 +209,12 @@ const AuthPage = ({ onAuthSuccess }) => {
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="you@example.com"
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition"
+                className="w-full px-4 py-2.5 rounded-xl bg-black border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+              <label className="block text-xs font-medium uppercase tracking-wider text-zinc-300 mb-1.5">
                 Password
               </label>
               <input
@@ -225,7 +225,7 @@ const AuthPage = ({ onAuthSuccess }) => {
                 value={formData.password}
                 onChange={handleChange}
                 placeholder="Minimum 6 characters"
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition"
+                className="w-full px-4 py-2.5 rounded-xl bg-black border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
               />
             </div>
 
@@ -234,14 +234,14 @@ const AuthPage = ({ onAuthSuccess }) => {
               whileTap={{ scale: 0.985 }}
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 disabled:opacity-60 text-white text-sm font-semibold shadow-lg shadow-indigo-600/30 transition cursor-pointer"
+              className="w-full mt-2 py-3 px-4 rounded-xl gold-btn disabled:opacity-60 text-sm font-bold shadow-lg shadow-amber-500/20 transition cursor-pointer"
             >
               {loading
                 ? isLogin
                   ? 'Signing in...'
                   : 'Creating account...'
                 : isLogin
-                ? 'Launch Dashboard'
+                ? 'Open Dashboard'
                 : 'Create Account'}
             </motion.button>
           </form>

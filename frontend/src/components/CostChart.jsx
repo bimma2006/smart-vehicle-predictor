@@ -17,14 +17,14 @@ const CostChart = ({ chartData }) => {
       {
         label: 'Fuel',
         data: chartData.map((item) => item.fuel),
-        backgroundColor: '#3b82f6',
+        backgroundColor: '#d4af37',
         borderRadius: 4,
         maxBarThickness: 20,
       },
       {
         label: 'Maintenance',
         data: chartData.map((item) => item.maintenance),
-        backgroundColor: '#10b981',
+        backgroundColor: '#f4f4f5',
         borderRadius: 4,
         maxBarThickness: 20,
       },
@@ -37,6 +37,11 @@ const CostChart = ({ chartData }) => {
     plugins: {
       legend: { display: false },
       tooltip: {
+        backgroundColor: '#09090b',
+        borderColor: 'rgba(212, 175, 55, 0.4)',
+        borderWidth: 1,
+        titleColor: '#f5d061',
+        bodyColor: '#ffffff',
         callbacks: {
           label: (context) => `${context.dataset.label}: Rs. ${context.parsed.y.toLocaleString()}`,
         },
@@ -46,7 +51,7 @@ const CostChart = ({ chartData }) => {
       x: {
         grid: { display: false },
         border: { display: false },
-        ticks: { color: '#64748b' },
+        ticks: { color: '#d4af37' },
       },
       y: {
         beginAtZero: true,

@@ -74,17 +74,17 @@ const VehicleAiChatBox = ({ vehicle, fuelLogs = [], maintenanceLogs = [] }) => {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-6 animate-fade-up">
+    <div className="rounded-2xl border border-amber-400/35 bg-zinc-950 p-6 animate-fade-up">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/25">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-black text-amber-300 border border-amber-400/40">
             AI Customer Q&amp;A
           </span>
           <h3 className="text-lg font-bold text-white mt-1.5">
             Ask About Your Vehicle
           </h3>
         </div>
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-zinc-400">
           {vehicle ? `${vehicle.make} ${vehicle.model}` : 'No vehicle selected'}
         </span>
       </div>
@@ -96,7 +96,7 @@ const VehicleAiChatBox = ({ vehicle, fuelLogs = [], maintenanceLogs = [] }) => {
             type="button"
             disabled={sending || !vehicle}
             onClick={() => sendQuestion(question)}
-            className="text-xs px-3 py-1.5 rounded-full bg-slate-800/90 hover:bg-indigo-600/30 text-slate-200 hover:text-indigo-200 border border-slate-700 hover:border-indigo-500/40 disabled:opacity-50 transition cursor-pointer"
+            className="text-xs px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-amber-400/10 text-white hover:text-amber-200 border border-amber-400/30 hover:border-amber-400/60 disabled:opacity-50 transition cursor-pointer"
           >
             {question}
           </button>
@@ -106,7 +106,7 @@ const VehicleAiChatBox = ({ vehicle, fuelLogs = [], maintenanceLogs = [] }) => {
       <div
         aria-label="Conversation"
         aria-live="polite"
-        className="h-64 overflow-y-auto rounded-xl bg-slate-950/80 border border-slate-800 p-4 space-y-3 mb-4"
+        className="h-64 overflow-y-auto rounded-xl bg-black border border-white/20 p-4 space-y-3 mb-4"
       >
         {messages.map((message) => {
           const isUser = message.sender === 'user';
@@ -118,8 +118,8 @@ const VehicleAiChatBox = ({ vehicle, fuelLogs = [], maintenanceLogs = [] }) => {
               <div
                 className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line ${
                   isUser
-                    ? 'bg-indigo-600 text-white rounded-br-sm'
-                    : 'bg-slate-800/90 text-slate-100 border border-slate-700/70 rounded-bl-sm'
+                    ? 'gold-btn text-black font-medium rounded-br-sm'
+                    : 'bg-zinc-900 text-white border border-zinc-800 rounded-bl-sm'
                 }`}
               >
                 {message.text}
@@ -130,7 +130,7 @@ const VehicleAiChatBox = ({ vehicle, fuelLogs = [], maintenanceLogs = [] }) => {
 
         {sending && (
           <div className="flex justify-start">
-            <div className="rounded-2xl rounded-bl-sm bg-slate-800/80 border border-slate-700/70 px-4 py-2.5 text-xs text-slate-300 animate-pulse">
+            <div className="rounded-2xl rounded-bl-sm bg-zinc-900 text-white border border-zinc-800 px-4 py-2.5 text-xs animate-pulse">
               AI is checking your vehicle records...
             </div>
           </div>
@@ -149,12 +149,12 @@ const VehicleAiChatBox = ({ vehicle, fuelLogs = [], maintenanceLogs = [] }) => {
               ? 'e.g., What should I check next on my vehicle?'
               : 'Add or select a vehicle first...'
           }
-          className="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 transition"
+          className="flex-1 px-4 py-2.5 rounded-xl bg-black border border-white/20 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400/60 focus:ring-2 focus:ring-amber-400/20 transition"
         />
         <button
           type="submit"
           disabled={sending || !vehicle || !input.trim()}
-          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 disabled:opacity-50 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition cursor-pointer"
+          className="px-5 py-2.5 rounded-xl gold-btn disabled:opacity-50 text-sm font-bold text-black shadow-lg shadow-amber-500/20 transition cursor-pointer"
         >
           {sending ? 'Asking...' : 'Ask AI'}
         </button>

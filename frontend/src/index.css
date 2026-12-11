@@ -4,167 +4,52 @@
 
 @layer base {
   body {
-    @apply overflow-x-hidden bg-slate-950 text-slate-100 antialiased;
-  }
-
-  html {
-    scroll-behavior: smooth;
-  }
-
-  ::selection {
-    @apply bg-indigo-500/30 text-indigo-200;
+    @apply bg-black text-white antialiased selection:bg-amber-400/25 selection:text-amber-200 overflow-x-hidden;
   }
 }
 
-@keyframes floatSlow {
+@keyframes goldFloat {
   0%, 100% {
-    transform: translateY(0);
+    transform: translateY(0px);
   }
   50% {
-    transform: translateY(-8px);
+    transform: translateY(-7px);
   }
 }
 
-@keyframes shimmerSweep {
+@keyframes goldPulse {
   0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-@keyframes pulseRing {
-  0% {
-    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.45);
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45);
   }
   70% {
-    box-shadow: 0 0 0 12px rgba(99, 102, 241, 0);
+    box-shadow: 0 0 0 12px rgba(212, 175, 55, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0);
   }
 }
 
-.animate-float-slow {
-  animation: floatSlow 5s ease-in-out infinite;
+.animate-gold-float {
+  animation: goldFloat 5s ease-in-out infinite;
 }
 
-.animate-pulse-ring {
-  animation: pulseRing 2.4s infinite;
+.animate-gold-pulse {
+  animation: goldPulse 2.5s infinite;
 }
 
-.shimmer-border {
-  background: linear-gradient(
-    90deg,
-    rgba(99, 102, 241, 0.15) 0%,
-    rgba(34, 211, 238, 0.35) 50%,
-    rgba(99, 102, 241, 0.15) 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmerSweep 4s linear infinite;
+.gold-gradient-text {
+  background: linear-gradient(135deg, #ffffff 0%, #f5d061 48%, #d4af37 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.gold-btn {
+  background: linear-gradient(135deg, #f5d061 0%, #d4af37 55%, #b88a1e 100%);
+  color: #09090b;
 }
 
-@keyframes modalPop {
-  from {
-    opacity: 0;
-    transform: scale(0.96) translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes stickerFloat {
-  0%, 100% {
-    transform: translateY(0) rotate(5deg);
-  }
-  50% {
-    transform: translateY(-6px) rotate(-2deg);
-  }
-}
-
-@keyframes stickerLive {
-  0%, 100% {
-    transform: translateY(0) rotate(6deg) scale(1);
-  }
-  50% {
-    transform: translateY(-7px) rotate(-3deg) scale(1.04);
-  }
-}
-
-@keyframes stickerFuel {
-  0%, 100% {
-    transform: translateY(0) rotate(-8deg);
-  }
-  50% {
-    transform: translateY(-5px) rotate(4deg);
-  }
-}
-
-@keyframes stickerCar {
-  0%, 100% {
-    transform: translateX(0) rotate(-3deg);
-  }
-  50% {
-    transform: translateX(5px) rotate(3deg);
-  }
-}
-
-@keyframes vehiclePhotoBreath {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.025);
-  }
-}
-
-.animate-fade-up {
-  animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-modal-pop {
-  animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.sticker-float {
-  animation: stickerFloat 3.2s ease-in-out infinite;
-}
-
-.sticker-float-delay {
-  animation: stickerFloat 3.8s 0.7s ease-in-out infinite;
-}
-
-.vehicle-card .vehicle-photo {
-  animation: vehiclePhotoBreath 8s ease-in-out infinite;
-}
-
-.vehicle-card .sticker-live {
-  animation: stickerLive 3s ease-in-out infinite;
-  transform-origin: center;
-}
-
-.vehicle-card .sticker-fuel {
-  animation: stickerFuel 3.6s 0.4s ease-in-out infinite;
-  transform-origin: center;
-}
-
-.vehicle-card .sticker-car {
-  animation: stickerCar 4.2s ease-in-out infinite;
-  transform-origin: center;
+.gold-btn:hover {
+  background: linear-gradient(135deg, #ffe082 0%, #e5be46 55%, #c99824 100%);
 }
 
 ::-webkit-scrollbar {
@@ -173,25 +58,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #020617;
+  background: #050505;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #27272a;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #4f46e5;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+  background: #d4af37;
 }
