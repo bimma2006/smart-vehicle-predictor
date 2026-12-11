@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { askVehicleAssistant } from '../services/aiChatService';
 
 const QUICK_QUESTIONS = [
   'What should I check next on my vehicle?',
   'How is my recent fuel and maintenance spending?',
-  'What preventive maintenance should I plan next?',
+  'When is my next tire rotation and service?',
 ];
 
 const createWelcomeMessage = () => ({
   id: 'welcome',
   sender: 'ai',
-  text: 'Hello! Ask me anything about your vehicle’s next service, mileage, fuel logs, or maintenance history.',
+  text: 'Hello! I am your Smart Vehicle Assistant. Ask me what to check next, view your fuel and maintenance costs, or check upcoming service milestones.',
 });
 
 const VehicleAiChatBox = ({ vehicle, fuelLogs = [], maintenanceLogs = [] }) => {
@@ -23,17 +24,16 @@ const VehicleAiChatBox = ({ vehicle, fuelLogs = [], maintenanceLogs = [] }) => {
   }, [vehicle?.id]);
 
   const sendQuestion = async (questionText) => {
-    const trimmed = (questionText || '').trim();
+    const trimmed = typeof questionText === 'string' ? questionText.trim() : '';
     if (!trimmed || sending) return;
 
-    const userMsg = {
+    const userMessage = {
       id: `${Date.now()}-user`,
       sender: 'user',
       text: trimmed,
     };
 
-    const previousMessages = messages;
-    setMessages([...previousMessages, userMsg]);
+    setMessages((currentMessages) => [...currentMessages, userMessage]);
     setInput('');
     setSending(true);
 
@@ -43,7 +43,6 @@ const VehicleAiChatBox = ({ vehicle, fuelLogs = [], maintenanceLogs = [] }) => {
         vehicle,
         fuelLogs,
         maintenanceLogs,
-        chatHistory: previousMessages,
       });
 
       setMessages((currentMessages) => [
@@ -60,7 +59,7 @@ const VehicleAiChatBox = ({ vehicle, fuelLogs = [], maintenanceLogs = [] }) => {
         {
           id: `${Date.now()}-err`,
           sender: 'ai',
-          text: error.message || 'Sorry, I could not connect to the AI assistant right now. Please check your network connection and try again.',
+          text: error.message || 'Unable to process your request right now. Please try again.',
         },
       ]);
     } finally {
@@ -74,29 +73,34 @@ const VehicleAiChatBox = ({ vehicle, fuelLogs = [], maintenanceLogs = [] }) => {
   };
 
   return (
-    <div className="rounded-2xl border border-amber-400/35 bg-zinc-950 p-6 animate-fade-up">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <motion.div
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45 }}
+      className="rounded-3xl border border-amber-400/35 bg-zinc-950 p-6 shadow-2xl"
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-black text-amber-300 border border-amber-400/40">
-            AI Customer Q&amp;A
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">
+            Smart Assistant Module
           </span>
-          <h3 className="text-lg font-bold text-white mt-1.5">
+          <h3 className="mt-2 text-lg font-bold text-white">
             Ask About Your Vehicle
           </h3>
         </div>
-        <span className="text-xs text-zinc-400">
+        <span className="text-xs font-medium text-zinc-400">
           {vehicle ? `${vehicle.make} ${vehicle.model}` : 'No vehicle selected'}
         </span>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-4">
+      <div className="mb-4 flex flex-wrap gap-2">
         {QUICK_QUESTIONS.map((question) => (
           <button
             key={question}
             type="button"
             disabled={sending || !vehicle}
             onClick={() => sendQuestion(question)}
-            className="text-xs px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-amber-400/10 text-white hover:text-amber-200 border border-amber-400/30 hover:border-amber-400/60 disabled:opacity-50 transition cursor-pointer"
+            className="cursor-pointer rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs text-zinc-200 transition hover:border-amber-400/40 hover:bg-zinc-800 hover:text-amber-300 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {question}
           </button>
@@ -106,32 +110,35 @@ const VehicleAiChatBox = ({ vehicle, fuelLogs = [], maintenanceLogs = [] }) => {
       <div
         aria-label="Conversation"
         aria-live="polite"
-        className="h-64 overflow-y-auto rounded-xl bg-black border border-white/20 p-4 space-y-3 mb-4"
+        className="mb-4 h-64 space-y-3 overflow-y-auto rounded-2xl border border-zinc-800 bg-black p-4"
       >
         {messages.map((message) => {
           const isUser = message.sender === 'user';
           return (
-            <div
+            <motion.div
               key={message.id}
-              className={`flex ${isUser ? 'justify-end' : 'justify-start'} animate-fade-up`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line ${
+                className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                   isUser
-                    ? 'gold-btn text-black font-medium rounded-br-sm'
-                    : 'bg-zinc-900 text-white border border-zinc-800 rounded-bl-sm'
+                    ? 'gold-btn rounded-br-sm font-medium text-black'
+                    : 'rounded-bl-sm border border-zinc-800 bg-zinc-900 text-white'
                 }`}
               >
                 {message.text}
               </div>
-            </div>
+            </motion.div>
           );
         })}
 
         {sending && (
           <div className="flex justify-start">
-            <div className="rounded-2xl rounded-bl-sm bg-zinc-900 text-white border border-zinc-800 px-4 py-2.5 text-xs animate-pulse">
-              AI is checking your vehicle records...
+            <div className="animate-pulse rounded-2xl rounded-bl-sm border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-xs text-amber-300">
+              Analyzing your vehicle data...
             </div>
           </div>
         )}
@@ -149,17 +156,19 @@ const VehicleAiChatBox = ({ vehicle, fuelLogs = [], maintenanceLogs = [] }) => {
               ? 'e.g., What should I check next on my vehicle?'
               : 'Add or select a vehicle first...'
           }
-          className="flex-1 px-4 py-2.5 rounded-xl bg-black border border-white/20 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400/60 focus:ring-2 focus:ring-amber-400/20 transition"
+          className="flex-1 rounded-xl border border-zinc-800 bg-black px-4 py-2.5 text-sm text-white transition placeholder-zinc-500 focus:border-amber-400 focus:outline-none"
         />
-        <button
+        <motion.button
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
           type="submit"
           disabled={sending || !vehicle || !input.trim()}
-          className="px-5 py-2.5 rounded-xl gold-btn disabled:opacity-50 text-sm font-bold text-black shadow-lg shadow-amber-500/20 transition cursor-pointer"
+          className="gold-btn cursor-pointer rounded-xl px-5 py-2.5 text-sm font-bold shadow-lg transition disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {sending ? 'Asking...' : 'Ask AI'}
-        </button>
+          {sending ? 'Checking...' : 'Ask'}
+        </motion.button>
       </form>
-    </div>
+    </motion.div>
   );
 };
 
