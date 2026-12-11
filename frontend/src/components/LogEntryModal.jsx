@@ -25,6 +25,7 @@ const LogEntryModal = ({
   if (!isOpen || !vehicle) return null;
 
   const isFuel = type === 'fuel';
+  const inputClassName = 'min-h-12 w-full rounded-xl border border-slate-300 px-4 text-base text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100';
 
   const handleChange = (e) => {
     setFormData((prev) => ({
@@ -85,112 +86,123 @@ const LogEntryModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-      <div className="bg-white w-full max-w-lg rounded-2xl border border-slate-200 shadow-xl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-slate-900">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="log-entry-title"
+        className="animate-modal-pop max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-7"
+      >
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 id="log-entry-title" className="text-xl font-bold text-slate-900">
             {isFuel ? 'Add Fuel Log' : 'Add Maintenance Log'}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 text-xl leading-none cursor-pointer"
+            aria-label="Close log form"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-2xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
           >
             &times;
           </button>
         </div>
 
-        <p className="text-xs text-slate-500 mb-4">
+        <p className="mb-5 text-sm text-slate-600">
           Vehicle: <span className="font-semibold text-slate-700">{vehicle.make} {vehicle.model}</span> (Current: {Number(vehicle.currentMileage).toLocaleString()} km)
         </p>
 
         {error && (
-          <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+          <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
             {error}
-          </div>
+          </p>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="log-date" className="mb-1.5 block text-sm font-semibold text-slate-700">
                 Date
               </label>
               <input
                 type="date"
                 name="date"
+                id="log-date"
                 required
                 value={formData.date}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                className={inputClassName}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="log-odometer" className="mb-1.5 block text-sm font-semibold text-slate-700">
                 Odometer Reading (km)
               </label>
               <input
                 type="number"
                 name="odometerReading"
+                id="log-odometer"
                 required
                 min="0"
                 value={formData.odometerReading}
                 onChange={handleChange}
                 placeholder={String(vehicle.currentMileage || 0)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                className={inputClassName}
               />
             </div>
           </div>
 
           {isFuel ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label htmlFor="log-liters" className="mb-1.5 block text-sm font-semibold text-slate-700">
                   Fuel (Liters)
                 </label>
                 <input
                   type="number"
                   step="0.01"
                   name="liters"
+                  id="log-liters"
                   required
                   min="0.1"
                   value={formData.liters}
                   onChange={handleChange}
                   placeholder="25.5"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  className={inputClassName}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label htmlFor="log-fuel-cost" className="mb-1.5 block text-sm font-semibold text-slate-700">
                   Total Cost (Rs.)
                 </label>
                 <input
                   type="number"
                   step="0.01"
                   name="cost"
+                  id="log-fuel-cost"
                   required
                   min="1"
                   value={formData.cost}
                   onChange={handleChange}
                   placeholder="8500"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  className={inputClassName}
                 />
               </div>
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                  <label htmlFor="log-service-type" className="mb-1.5 block text-sm font-semibold text-slate-700">
                     Service Type
                   </label>
                   <select
                     name="serviceType"
+                    id="log-service-type"
                     value={formData.serviceType}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+                    className={`${inputClassName} bg-white`}
                   >
                     <option value="Oil Change">Oil Change</option>
                     <option value="Tire Rotation">Tire Rotation</option>
@@ -202,57 +214,59 @@ const LogEntryModal = ({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                  <label htmlFor="log-service-cost" className="mb-1.5 block text-sm font-semibold text-slate-700">
                     Service Cost (Rs.)
                   </label>
                   <input
                     type="number"
                     step="0.01"
                     name="cost"
+                    id="log-service-cost"
                     required
                     min="1"
                     value={formData.cost}
                     onChange={handleChange}
                     placeholder="12500"
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    className={inputClassName}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label htmlFor="log-notes" className="mb-1.5 block text-sm font-semibold text-slate-700">
                   Notes (Optional)
                 </label>
                 <input
                   type="text"
                   name="notes"
+                  id="log-notes"
                   value={formData.notes}
                   onChange={handleChange}
                   placeholder="0W-20 synthetic oil + filter"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  className={inputClassName}
                 />
               </div>
             </>
           )}
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse justify-end gap-3 pt-2 sm:flex-row">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+              className="min-h-12 rounded-xl border border-slate-300 px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 rounded-lg cursor-pointer"
+              className="min-h-12 rounded-xl bg-blue-700 px-5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? 'Saving...' : isFuel ? 'Save Fuel Log' : 'Save Maintenance Log'}
             </button>
           </div>
         </form>
-      </div>
+      </section>
     </div>
   );
 };

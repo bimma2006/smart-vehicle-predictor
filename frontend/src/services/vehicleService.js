@@ -24,8 +24,10 @@ export async function addVehicle(vehicleData) {
     model: vehicleData.model.trim(),
     year: Number(vehicleData.year),
     currentMileage: Number(vehicleData.currentMileage),
+    fuelType: vehicleData.fuelType || 'Petrol',
     oilChangeInterval: Number(vehicleData.oilChangeInterval) || 5000,
     tireRotationInterval: Number(vehicleData.tireRotationInterval) || 10000,
+    photoUrl: (vehicleData.photoUrl || '').trim(),
     createdAt: new Date().toISOString(),
   };
 

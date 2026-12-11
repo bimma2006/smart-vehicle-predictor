@@ -19,9 +19,10 @@ function App() {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-100 text-slate-600 text-sm">
-        Loading...
-      </div>
+      <main role="status" className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-50 text-slate-600">
+        <span className="h-8 w-8 motion-safe:animate-spin rounded-full border-4 border-blue-100 border-t-blue-700" aria-hidden="true" />
+        <span className="text-sm font-medium">Getting your car dashboard ready...</span>
+      </main>
     );
   }
 

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Car, Gauge, Calendar, Fuel } from 'lucide-react';
+import { Gauge, Calendar, Fuel } from 'lucide-react';
 import { addDoc, collection, deleteDoc, doc, getDocs, orderBy, query } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useAuth } from '../AuthContext';
+import { getVehiclePhotoUrl, handleImageFallback } from '../utils/vehicleMedia';
 
 const Vehicles = () => {
   const { user } = useAuth();
@@ -52,7 +53,14 @@ const Vehicles = () => {
         <div key={vehicle.id} className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
           <div className="flex items-start justify-between">
             <div className="flex gap-3">
-              <div className="p-3 rounded-lg bg-blue-100 text-blue-600"><Car className="w-6 h-6" /></div>
+              <div className="h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-blue-100">
+                <img
+                  src={getVehiclePhotoUrl(vehicle)}
+                  onError={handleImageFallback}
+                  alt={`${vehicle.make} ${vehicle.model}`}
+                  className="h-full w-full object-cover"
+                />
+              </div>
               <div>
                 <h2 className="font-bold text-slate-900">{vehicle.make} {vehicle.model}</h2>
                 <p className="text-sm text-slate-500">{vehicle.year} • {vehicle.plate}</p>
