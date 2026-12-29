@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-black text-white antialiased selection:bg-amber-400/25 selection:text-amber-200 overflow-x-hidden;
+  }
+}
+
+@keyframes goldFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes goldPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(212, 175, 55, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0);
+  }
+}
+
+.animate-gold-float {
+  animation: goldFloat 5s ease-in-out infinite;
+}
+
+.animate-gold-pulse {
+  animation: goldPulse 2.5s infinite;
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #ffffff 0%, #f5d061 48%, #d4af37 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-btn {
+  background: linear-gradient(135deg, #f5d061 0%, #d4af37 55%, #b88a1e 100%);
+  color: #09090b;
+}
+
+.gold-btn:hover {
+  background: linear-gradient(135deg, #ffe082 0%, #e5be46 55%, #c99824 100%);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d4af37;
+}

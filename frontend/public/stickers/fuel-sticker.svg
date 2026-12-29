@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#064e3b" flood-opacity=".2"/>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <circle cx="60" cy="60" r="48" fill="#ffffff"/>
+    <circle cx="60" cy="60" r="41" fill="#d1fae5"/>
+    <path d="M42 34h30v46H42z" fill="#ffffff" stroke="#059669" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M72 43l9 9v18q0 7-7 7" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round"/>
+    <path d="M47 46h20v22H47z" fill="#6ee7b7"/>
+    <text x="60" y="92" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="800" fill="#047857">FUEL</text>
+  </g>
+</svg>
